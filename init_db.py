@@ -66,12 +66,21 @@ def init_db(db_path: Path = DB_PATH) -> None:
         ("ITEC 4020", "Internet Client-Server Systems", 3.0, "ITEC 3020", "Information Technology"),
         ("ITEC 3040", "Data Mining and Analytics", 3.0, "ITEC 2010", "Information Technology"),
         ("ITEC 3020", "Web Technologies", 3.0, "ITEC 1010", "Information Technology"),
+        ("ITEC 2010", "Information Systems and Business Processes", 3.0, "ITEC 1010", "Information Technology"),
+        ("ITEC 1010", "Information and Communication Technology", 3.0, None, "Information Technology"),
+        ("ITEC 3010", "Systems Analysis and Design", 3.0, "ITEC 1010", "Information Technology"),
+        ("ITEC 2620", "Introduction to Data Structures", 3.0, "ITEC 1620", "Information Technology"),
     ]
 
     sections_seed = [
         ("ITEC 4020", "A", "Tuesdays 19:00-22:00", "LAS 1004", "Dr. Bhuiyan", 12),
         ("ITEC 4020", "B", "Wednesdays 14:30-17:30", "TEL 2006", "Dr. Bhuiyan", 0),
         ("ITEC 3040", "A", "Thursdays 14:30-17:30", "TEL 2006", "Prof. Patel", 8),
+        ("ITEC 3020", "A", "Mondays 17:30-20:30", "LAS 1006", "Prof. Chen", 5),
+        ("ITEC 3020", "B", "Fridays 11:30-14:30", "TEL 2006", "Prof. Chen", 0),
+        ("ITEC 2010", "A", "Mondays 14:30-17:30", "LAS 1004", "Dr. Nair", 15),
+        ("ITEC 3010", "A", "Wednesdays 11:30-14:30", "TEL 2006", "Prof. Patel", 3),
+        ("ITEC 2620", "A", "Thursdays 11:30-14:30", "LAS 1006", "Dr. Nair", 9),
     ]
 
     policies_seed = [
@@ -87,6 +96,42 @@ def init_db(db_path: Path = DB_PATH) -> None:
             "Deferred Standing Agreement",
             "Students who miss a final exam due to documented medical or extenuating circumstances must submit a petition and supporting documentation promptly.",
             "2026-09-01",),
+        (
+            "Enrollment",
+            "Waitlist and Full Section Rules",
+            "When a section has 0 seats remaining, students can join the waitlist if open and are notified automatically if a spot opens before the enrollment window closes.",
+            "2026-09-01",
+        ),
+        (
+            "Enrollment",
+            "Prerequisite Enforcement",
+            "Students must meet listed course prerequisites or obtain formal prerequisite clearance before enrolling; missing prerequisites can result in deregistration.",
+            "2026-09-01",
+        ),
+        (
+            "Grades",
+            "Grade Reappraisal Request",
+            "Students who believe a final or major assignment grade was miscalculated or misapplied against grading criteria can submit a formal grade reappraisal request within the posted deadline.",
+            "2026-09-01",
+        ),
+        (
+            "Academic Integrity",
+            "Coursework Originality and Citations",
+            "All submitted assignments, code, and reports must be original work with proper citations; unauthorized collaboration or unpermitted AI/code copying violates academic honesty policy.",
+            "2026-09-01",
+        ),
+        (
+            "Tuition",
+            "Financial Holds and Transcript Blocks",
+            "Unpaid tuition balances or unresolved administrative holds can block course registration, exam access, or official transcript and degree issuance until cleared.",
+            "2026-09-01",
+        ),
+        (
+            "Accommodations",
+            "Accessibility and Exam Accommodations",
+            "Students registered with accessibility services must submit accommodation letters and book testing accommodations ahead of posted deadlines for midterms and final exams.",
+            "2026-09-01",
+        ),
     ]
 
     eval_seed = [
@@ -106,6 +151,42 @@ def init_db(db_path: Path = DB_PATH) -> None:
             "Out of scope: I can only help with course schedules, prerequisites, academic policies, and help desk tickets.",
             "Out of Scope",
             0,),
+        (
+            "What is the prerequisite for ITEC 3040 and when does Section A meet?",
+            "ITEC 3040 requires ITEC 2010, and Section A meets Thursdays 14:30-17:30 in TEL 2006 with 8 seats remaining.",
+            "Course & Timetable",
+            1,
+        ),
+        (
+            "Are there any seats left in ITEC 3020 Section B?",
+            "No, ITEC 3020 Section B currently shows 0 seats remaining.",
+            "Course & Timetable",
+            1,
+        ),
+        (
+            "What happens if a course section has 0 seats left?",
+            "Students can join the waitlist if open and are notified automatically if a spot opens before the enrollment window closes.",
+            "Policies",
+            1,
+        ),
+        (
+            "How do students request a grade review or reappraisal?",
+            "Students who believe a final or major assignment grade was miscalculated or misapplied against grading criteria can submit a formal grade reappraisal request within the posted deadline.",
+            "Policies",
+            1,
+        ),
+        (
+            "Can an unpaid tuition balance block my enrollment or transcript?",
+            "Yes, unpaid tuition balances or unresolved administrative holds can block course registration, exam access, or official transcript and degree issuance until cleared.",
+            "Policies",
+            1,
+        ),
+        (
+            "What is the weather in Toronto next Tuesday?",
+            "Out of scope: I can only help with course schedules, prerequisites, academic policies, and help desk tickets.",
+            "Out of Scope",
+            0,
+        ),
     ]
 
     cursor.executemany(
