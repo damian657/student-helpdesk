@@ -67,7 +67,7 @@ def init_db(db_path: Path = DB_PATH) -> None:
         ("ITEC 3040", "Data Mining and Analytics", 3.0, "ITEC 2010", "Information Technology"),
         ("ITEC 3020", "Web Technologies", 3.0, "ITEC 1010", "Information Technology"),
         ("ITEC 2010", "Information Systems and Business Processes", 3.0, "ITEC 1010", "Information Technology"),
-        ("ITEC 1010", "Information and Communication Technology", 3.0, None, "Information Technology"),
+        ("ITEC 1010", "Information and Communication Technology", 3.0, "None", "Information Technology"),
         ("ITEC 3010", "Systems Analysis and Design", 3.0, "ITEC 1010", "Information Technology"),
         ("ITEC 2620", "Introduction to Data Structures", 3.0, "ITEC 1620", "Information Technology"),
     ]
