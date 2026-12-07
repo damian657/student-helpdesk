@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Campus Connect FastAPI application on AWS Lambda and API Gateway.
+
+Parameters:
+  AnthropicApiKey:
+    Type: String
+    NoEcho: true
+    Description: Anthropic API key. For production, use AWS Secrets Manager instead.
+  ClaudeModel:
+    Type: String
+    Default: claude-haiku-5-5
+  ConfidenceThreshold:
+    Type: Number
+    Default: 0.8
+  StaffToken:
+    Type: String
+    Default: "1234"
+    NoEcho: true
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - arm64
+    MemorySize: 512
+    Timeout: 60
+    Environment:
+      Variables:
+        ANTHROPIC_API_KEY: !Ref AnthropicApiKey
+        CLAUDE_MODEL: !Ref ClaudeModel
+        CONFIDENCE_THRESHOLD: !Ref ConfidenceThreshold
+        STAFF_TOKEN: !Ref StaffToken
+
+Resources:
+  CampusConnectFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: main.handler
+      Events:
+        Web:
+          Type: HttpApi
+
+Outputs:
+  CampusConnectUrl:
+    Description: Public Campus Connect API Gateway URL
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"
+  CampusConnectFunctionName:
+    Description: Lambda function name
+    Value: !Ref CampusConnectFunction

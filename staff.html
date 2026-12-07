@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campus Connect staff ticket dashboard.">
+    <title>Staff Dashboard | Campus Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body data-page="staff">
+    <!-- Every page uses the same main navigation. -->
+    <header class="site-header">
+        <a class="site-brand" href="index.html">Campus Connect</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="index.html">Ask</a>
+            <a class="active" href="staff.html" aria-current="page">Staff</a>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        <!-- Locked view shown before the correct four-digit passcode. -->
+        <section class="staff-login card" id="staff-login" aria-labelledby="staff-login-heading">
+            <p class="metric-label">Restricted area</p>
+            <h1 class="section-heading" id="staff-login-heading">Staff access</h1>
+            <p>Enter the four-digit passcode to answer and update student tickets.</p>
+            <form class="passcode-form" id="passcode-form">
+                <label class="field">Passcode
+                    <input id="staff-passcode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+                </label>
+                <button class="primary-button" type="submit">Open dashboard</button>
+            </form>
+            <p class="form-status error" id="passcode-error" aria-live="polite"></p>
+        </section>
+
+        <!-- Dashboard appears after passcode 1234 is accepted. -->
+        <section class="hidden" id="staff-dashboard">
+            <div class="dashboard-heading">
+                <div>
+                    <p class="metric-label">Campus Connect support</p>
+                    <h1 class="page-title">Staff dashboard</h1>
+                    <p class="lede">Reply to open tickets and update their status.</p>
+                </div>
+                <button class="secondary-button" id="lock-dashboard" type="button">Lock dashboard</button>
+            </div>
+            <div class="ticket-list" id="staff-ticket-list"></div>
+        </section>
+    </main>
+</body>
+</html>

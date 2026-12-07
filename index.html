@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ask Campus Connect a question or submit a student support ticket.">
+    <title>Student Inquiries | Campus Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body data-page="student">
+    <!-- Every page uses the same main navigation. -->
+    <header class="site-header">
+        <a class="site-brand" href="index.html">Campus Connect</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="active" href="index.html" aria-current="page">Ask</a>
+            <a href="staff.html">Staff</a>
+        </nav>
+    </header>
+
+    <main class="portal-layout">
+        <!-- Student Inquiries has its own secondary navigation. -->
+        <aside class="side-nav" aria-label="Student inquiry navigation">
+            <p class="side-nav-title">Student Inquiries</p>
+            <button class="side-nav-button active" type="button" data-student-panel="chat-panel">AI Chat</button>
+            <button class="side-nav-button" type="button" data-student-panel="tickets-panel">Tickets</button>
+        </aside>
+
+        <div class="portal-content">
+            <!-- AI chat panel. -->
+            <section class="student-panel" id="chat-panel">
+                <p class="metric-label">Student support</p>
+                <h1 class="page-title">How can we help?</h1>
+                <p class="lede">Ask about courses, enrolment, fees, deadlines, exams, or university policies.</p>
+
+                <div class="chat-card card">
+                    <div class="chat-messages" id="chat-messages" aria-live="polite">
+                        <p class="chat-message assistant">Hello! I’m the Campus Connect assistant. What can I help you with?</p>
+                    </div>
+                    <form class="chat-form" id="chat-form">
+                        <label class="sr-only" for="chat-input">Your question</label>
+                        <input id="chat-input" type="text" placeholder="Type your question…" required>
+                        <button class="primary-button" type="submit">Send</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Ticket creation and student-side status panel. -->
+            <section class="student-panel hidden" id="tickets-panel">
+                <p class="metric-label">Staff assistance</p>
+                <h1 class="page-title">Your tickets</h1>
+                <p class="lede">Submit an issue for staff and return here to read the reply.</p>
+
+                <form class="ticket-form card" id="ticket-form">
+                    <label class="field">Subject
+                        <input id="ticket-subject" type="text" maxlength="80" required>
+                    </label>
+                    <label class="field">Details
+                        <textarea id="ticket-details" rows="4" required></textarea>
+                    </label>
+                    <div><button class="primary-button" type="submit">Create ticket</button></div>
+                </form>
+
+                <h2 class="section-heading ticket-list-heading">Submitted tickets</h2>
+                <div class="ticket-list" id="student-ticket-list"></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
