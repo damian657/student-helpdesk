@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campus Connect AI evaluation dashboard.">
+    <title>Evaluation | Campus Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body data-page="evaluation">
+    <header class="site-header">
+        <a class="site-brand" href="index.html">Campus Connect</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="index.html">Ask</a>
+            <a href="staff.html">Staff</a>
+            <a class="active" href="eval.html" aria-current="page">Evaluation</a>
+        </nav>
+    </header>
+
+    <main class="page-shell evaluation-dashboard">
+        <!-- Percentage chart: reliability metrics. -->
+        <section class="dashboard-panel card" aria-labelledby="reliability-title">
+            <div class="dashboard-panel-heading">
+                <h1 id="reliability-title">Estimated accuracy &amp; hallucination risk</h1>
+                <span>Percentage</span>
+            </div>
+            <div class="percentage-chart" role="img" aria-label="Accuracy and hallucination percentage chart with no results recorded yet">
+                <div class="percentage-item">
+                    <div class="percentage-label">
+                        <strong>Estimated accuracy</strong>
+                        <span id="accuracy-value">—%</span>
+                    </div>
+                    <div class="percentage-track"><span class="accuracy-fill" id="accuracy-fill"></span></div>
+                </div>
+                <div class="percentage-item">
+                    <div class="percentage-label">
+                        <strong>Hallucination risk</strong>
+                        <span id="hallucination-value">—%</span>
+                    </div>
+                    <div class="percentage-track"><span class="hallucination-fill" id="hallucination-fill"></span></div>
+                </div>
+                <p class="chart-empty-message" id="chart-empty-message">No chat results recorded in this browser yet.</p>
+            </div>
+        </section>
+
+        <!-- Line chart: latency and cost for every evaluated query. -->
+        <section class="dashboard-panel card" aria-labelledby="performance-title">
+            <div class="dashboard-panel-heading">
+                <h2 id="performance-title">Latency &amp; cost by query</h2>
+                <div class="chart-legend" aria-label="Chart legend">
+                    <span><i class="legend-latency"></i>Latency (ms)</span>
+                    <span><i class="legend-cost"></i>Cost (USD)</span>
+                </div>
+            </div>
+            <div class="line-chart" id="line-chart">
+                <svg viewBox="0 0 900 350" role="img" aria-labelledby="line-title line-description">
+                    <title id="line-title">Latency and cost by query</title>
+                    <desc id="line-description">An empty line chart ready for measured query latency and cost results.</desc>
+
+                    <line x1="75" y1="285" x2="850" y2="285" class="chart-axis" />
+                    <line x1="75" y1="45" x2="75" y2="285" class="chart-axis" />
+                    <line x1="850" y1="45" x2="850" y2="285" class="chart-axis" />
+
+                    <line x1="75" y1="225" x2="850" y2="225" class="chart-grid" />
+                    <line x1="75" y1="165" x2="850" y2="165" class="chart-grid" />
+                    <line x1="75" y1="105" x2="850" y2="105" class="chart-grid" />
+                    <line x1="75" y1="45" x2="850" y2="45" class="chart-grid" />
+
+                    <text x="62" y="290" text-anchor="end" class="chart-label">0</text>
+                    <text x="62" y="230" text-anchor="end" class="chart-label">500</text>
+                    <text x="62" y="170" text-anchor="end" class="chart-label">1000</text>
+                    <text x="62" y="110" text-anchor="end" class="chart-label">1500</text>
+                    <text x="62" y="50" text-anchor="end" class="chart-label">2000 ms</text>
+
+                    <text x="862" y="290" class="chart-label">$0</text>
+                    <text x="862" y="230" class="chart-label">$0.001</text>
+                    <text x="862" y="170" class="chart-label">$0.002</text>
+                    <text x="862" y="110" class="chart-label">$0.003</text>
+                    <text x="862" y="50" class="chart-label">$0.004</text>
+
+                    <text x="115" y="315" text-anchor="middle" class="chart-label">Q1</text>
+                    <text x="190" y="315" text-anchor="middle" class="chart-label">Q2</text>
+                    <text x="265" y="315" text-anchor="middle" class="chart-label">Q3</text>
+                    <text x="340" y="315" text-anchor="middle" class="chart-label">Q4</text>
+                    <text x="415" y="315" text-anchor="middle" class="chart-label">Q5</text>
+                    <text x="490" y="315" text-anchor="middle" class="chart-label">Q6</text>
+                    <text x="565" y="315" text-anchor="middle" class="chart-label">Q7</text>
+                    <text x="640" y="315" text-anchor="middle" class="chart-label">Q8</text>
+                    <text x="715" y="315" text-anchor="middle" class="chart-label">Q9</text>
+                    <text x="790" y="315" text-anchor="middle" class="chart-label">Q10</text>
+
+                    <text x="462" y="160" text-anchor="middle" class="empty-chart-label">Run the labelled test set to plot query results</text>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Query-level evidence table. -->
+        <section class="dashboard-panel card" aria-labelledby="results-title">
+            <div class="dashboard-panel-heading">
+                <h2 id="results-title">Evaluation results</h2>
+                <span>Query-level evidence</span>
+            </div>
+            <div class="evaluation-table-wrap">
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>Query</th>
+                            <th>Question</th>
+                            <th>Expected answer</th>
+                            <th>AI answer</th>
+                            <th>Correct</th>
+                            <th>Hallucinated</th>
+                            <th>Latency ms</th>
+                            <th>Cost USD</th>
+                        </tr>
+                    </thead>
+                    <tbody id="live-evaluation-results">
+                        <tr class="empty-table-row" id="empty-results-row">
+                            <td colspan="8">No evaluation results recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

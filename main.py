@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,8 @@ load_dotenv(PROJECT_DIR / ".env", override=True)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5").strip()
 CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.8"))
+INPUT_COST_PER_MILLION = float(os.getenv("CLAUDE_INPUT_COST_PER_MILLION", "0.10"))
+OUTPUT_COST_PER_MILLION = float(os.getenv("CLAUDE_OUTPUT_COST_PER_MILLION", "0.50"))
 
 app = FastAPI(title="Campus Connect", version="1.0.0")
 
@@ -45,6 +48,9 @@ class ChatResponse(BaseModel):
     confidence: float
     outcome: str
     ticket_id: int | None = None
+    latency_ms: int = 0
+    tokens: int = 0
+    cost_usd: float = 0.0
 
 
 def greeting_response(question: str) -> str | None:
@@ -62,6 +68,25 @@ def greeting_response(question: str) -> str | None:
     if normalized in greetings:
         return "Hello! How can I help you today?"
     return None
+
+
+def course_catalog_response(question: str) -> str | None:
+    """Answer common course-count and course-list questions directly from SQLite."""
+
+    normalized = re.sub(r"[^a-z0-9\s]", "", question.lower())
+    asks_about_courses = "course" in normalized or "courses" in normalized
+    asks_for_count = "how many" in normalized or "number of" in normalized
+    asks_for_list = any(phrase in normalized for phrase in ("what courses", "which courses", "list courses", "courses available", "courses provided"))
+    if not asks_about_courses or not (asks_for_count or asks_for_list):
+        return None
+
+    with sqlite3.connect(DB_PATH) as connection:
+        rows = connection.execute(
+            "SELECT course_code, title FROM courses ORDER BY course_code"
+        ).fetchall()
+
+    course_list = ", ".join(f"{code} ({title})" for code, title in rows)
+    return f"There are {len(rows)} courses in the help-desk database: {course_list}."
 
 
 def get_knowledge_context() -> str:
@@ -130,9 +155,24 @@ def health() -> dict[str, Any]:
 def chat(request: ChatRequest) -> ChatResponse:
     """Answer from trusted campus data or create a ticket when confidence is low."""
 
+    started = time.perf_counter()
     greeting = greeting_response(request.question)
     if greeting:
-        return ChatResponse(answer=greeting, confidence=1.0, outcome="answer")
+        return ChatResponse(
+            answer=greeting,
+            confidence=1.0,
+            outcome="answer",
+            latency_ms=round((time.perf_counter() - started) * 1000),
+        )
+
+    catalog_answer = course_catalog_response(request.question)
+    if catalog_answer:
+        return ChatResponse(
+            answer=catalog_answer,
+            confidence=1.0,
+            outcome="answer",
+            latency_ms=round((time.perf_counter() - started) * 1000),
+        )
 
     if not ANTHROPIC_API_KEY:
         raise HTTPException(status_code=503, detail="The Anthropic API key is not configured.")
@@ -183,6 +223,16 @@ TRUSTED CAMPUS DATA:
         answer = "I could not confirm an answer from the available university information."
         confidence = 0.0
 
+    usage = getattr(message, "usage", None)
+    input_tokens = int(getattr(usage, "input_tokens", 0) or 0)
+    output_tokens = int(getattr(usage, "output_tokens", 0) or 0)
+    tokens = input_tokens + output_tokens
+    cost_usd = (
+        input_tokens * INPUT_COST_PER_MILLION
+        + output_tokens * OUTPUT_COST_PER_MILLION
+    ) / 1_000_000
+    latency_ms = round((time.perf_counter() - started) * 1000)
+
     if confidence < CONFIDENCE_THRESHOLD:
         return ChatResponse(
             answer=(
@@ -191,9 +241,19 @@ TRUSTED CAMPUS DATA:
             ),
             confidence=confidence,
             outcome="ticket",
+            latency_ms=latency_ms,
+            tokens=tokens,
+            cost_usd=cost_usd,
         )
 
-    return ChatResponse(answer=answer, confidence=confidence, outcome="answer")
+    return ChatResponse(
+        answer=answer,
+        confidence=confidence,
+        outcome="answer",
+        latency_ms=latency_ms,
+        tokens=tokens,
+        cost_usd=cost_usd,
+    )
 
 
 # Keep this mount last so /api routes take priority. It serves index.html at `/`.

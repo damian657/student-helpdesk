@@ -197,15 +197,20 @@ def init_db(db_path: Path = DB_PATH) -> None:
         courses_seed,
     )
 
-    existing_sections = cursor.execute("SELECT COUNT(*) FROM sections;").fetchone()[0]
-    if existing_sections == 0:
-        cursor.executemany(
-            """
-            INSERT INTO sections (course_code, section_code, schedule, room, instructor, seats_remaining)
-            VALUES(?,?,?,?,?,?);
-            """,
-            sections_seed,
-        )
+    # Insert each missing section independently. Checking only whether the whole
+    # table is empty would skip new seed rows after the first database setup.
+    cursor.executemany(
+        """
+        INSERT INTO sections (course_code, section_code, schedule, room, instructor, seats_remaining)
+        SELECT ?,?,?,?,?,?
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM sections
+            WHERE course_code = ? AND section_code = ?
+        );
+        """,
+        [section + (section[0], section[1]) for section in sections_seed],
+    )
 
     existing_policies = cursor.execute("SELECT COUNT(*) FROM policies;").fetchone()[0]
     if existing_policies == 0:
