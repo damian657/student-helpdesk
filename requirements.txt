@@ -1,0 +1,5 @@
+anthropic>=0.40,<1
+fastapi>=0.115,<1
+mangum>=0.19,<1
+python-dotenv>=1.0,<2
+uvicorn[standard]>=0.32,<1
